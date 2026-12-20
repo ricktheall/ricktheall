@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สตูดิโอประกาศขาย Etsy</title>
+<meta name="claude:search" content="A listing studio for sellers of second hand and vintage decor. Upload photos of an item, get clean 4:3 Etsy-ready photos, and have Claude write the title, 13 tags, description, dimensions, materials, an estimated era and origin, interior styling ideas for home, hotel and bedroom, and a price range. Saved listings form a private library. Like an Etsy listing generator or product photo helper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16110d);--ink:light-dark(#1f1913,#efe8df);--soft:light-dark(#6b5f54,#b5a99c);
+--panel:light-dark(#f5f2ee,#211a14);--line:light-dark(#e3ddd5,#3a3028);
+--wal:#33241a;--wal2:#4a3526;--gold:#e8a33d;--gold-ink:#2b1c0f;--warn:light-dark(#9a3b1e,#ff9b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,Sarabun,sans-serif;font-weight:600;line-height:1.15;margin:0}
+h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{background:var(--wal);color:#f6efe6;padding:28px 0 0}
+header h1{font-size:clamp(30px,5vw,46px);line-height:1.05}
+header p{margin:8px 0 0;color:#d9cbbb;max-width:60ch}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0 0 18px;list-style:none;color:#d9cbbb;font-size:15px}
+.steps b{color:var(--gold);font-weight:600;margin-inline-end:6px}
+.studio{background:var(--wal2);padding:22px 0 30px;color:#f6efe6}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#1d140e;border-radius:14px;padding:14px;min-height:300px;display:flex;flex-direction:column;gap:12px}
+.drop{flex:1;border:2px dashed #7d6450;border-radius:10px;display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer;color:#e7d8c6;min-height:260px}
+.drop.on{border-color:var(--gold);background:#2a1d14}
+.drop strong{display:block;font-family:Prompt,sans-serif;font-size:20px;color:#fff;margin-bottom:4px}
+.main{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#2a1d14}
+.main img{width:100%;height:100%;object-fit:contain;display:block}
+.badge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:3px 10px;border-radius:99px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.thumbs button{flex:none;width:84px;aspect-ratio:4/3;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#2a1d14;cursor:pointer;position:relative}
+.thumbs button[aria-current=true]{border-color:var(--gold)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .add{color:#e7d8c6;font-size:28px;border:2px dashed #7d6450}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;color:#e7d8c6;font-size:14px}
+.tools label{display:flex;align-items:center;gap:8px}
+.tools input[type=range]{width:110px;accent-color:var(--gold)}
+.seg{display:inline-flex;border:1px solid #7d6450;border-radius:99px;overflow:hidden}
+.seg button{background:none;border:0;color:#e7d8c6;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);font-weight:600}
+.facts{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;display:grid;gap:14px;align-content:start}
+.facts h2{font-size:22px}
+.facts .hint{margin:-6px 0 0;color:var(--soft);font-size:14px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+label.f span{font-weight:400;color:var(--soft);font-size:13px}
+input,textarea,select{font:16px/1.5 Sarabun,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btn{font:600 16px Prompt,Sarabun,sans-serif;border:0;border-radius:10px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--gold);color:var(--gold-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.btn.sm{font-size:14px;padding:6px 14px;min-height:40px}
+.note{font-size:14px;color:var(--soft);margin:0}
+.studio .note{color:#cdbba8}
+.status{font-size:15px;min-height:1.6em;margin:0}
+.status.err{color:var(--warn)}
+section.out{padding:36px 0}
+.out-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:12px;padding:18px;display:grid;gap:10px;align-content:start}
+.card.wide{grid-column:1/-1}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.count{font-size:13px;color:var(--soft)}
+.count.over{color:var(--warn);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
+.facts-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+.facts-list dt{color:var(--soft)}
+.facts-list dd{margin:0}
+.est{display:inline-block;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px}
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rooms{grid-template-columns:minmax(0,1fr)}}
+.room{background:var(--bg);border-radius:10px;padding:14px;border-top:6px solid var(--wal2)}
+.room h4{font-family:Prompt,sans-serif;margin:0 0 6px;font-size:16px}
+.room p{margin:4px 0;font-size:15px}
+.room b{font-weight:600}
+.price{font-family:Prompt,sans-serif;font-size:34px;line-height:1.1}
+ul.plain{margin:0;padding-inline-start:20px}
+.lib{border-top:1px solid var(--line);padding:32px 0 48px}
+.lib-list{display:grid;gap:10px;margin-top:14px}
+.lib-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:10px;padding:12px 16px}
+.lib-row div{flex:1 1 260px}
+.lib-row small{color:var(--soft);display:block}
+.hidden{display:none!important}
+footer{padding:0 0 40px;color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.btn{transition:transform .1s}.btn:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>สตูดิโอประกาศขาย Etsy</h1>
+    <p>จากรูปของแต่งบ้านมือสองหนึ่งชิ้น สู่รูปที่สะอาดพร้อมลงขาย และประกาศที่มีเรื่องราว ขนาด วัสดุ และไอเดียจัดวางครบในครั้งเดียว</p>
+    <ol class="steps">
+      <li><b>1</b>อัปโหลดรูป</li>
+      <li><b>2</b>ปรับรูปให้พร้อมขาย</li>
+      <li><b>3</b>ให้ Claude เขียนประกาศ</li>
+      <li><b>4</b>คัดลอกไปวางใน Etsy</li>
+    </ol>
+  </div>
+</header>
+
+<div class="studio">
+  <div class="wrap grid">
+    <div class="stage">
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="เลือกรูปสินค้า">
+        <div><strong>วางรูปสินค้าที่นี่ หรือแตะเพื่อเลือก</strong>ได้สูงสุด 5 รูป ถ่ายในที่แสงธรรมชาติ ให้เห็นทั้งชิ้น ด้านข้าง ด้านหลัง และตำหนิ</div>
+      </div>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+      <div id="viewer" class="hidden">
+        <div class="main"><img id="mainImg" alt="รูปสินค้าที่ปรับแล้ว"><span class="badge" id="mainBadge">2000 × 1500 พร้อมลง Etsy</span></div>
+      </div>
+      <div id="thumbs" class="thumbs hidden"></div>
+      <div id="tools" class="tools hidden">
+        <div class="seg" role="group" aria-label="การจัดกรอบ">
+          <button type="button" data-mode="fit" aria-pressed="true">เห็นทั้งชิ้น</button>
+          <button type="button" data-mode="fill" aria-pressed="false">เต็มกรอบ</button>
+        </div>
+        <label>สว่าง <input id="bright" type="range" min="-30" max="30" value="0"></label>
+        <label>สีอุ่น <input id="warm" type="range" min="-30" max="30" value="0"></label>
+        <button type="button" class="btn sm" id="dlOne">บันทึกรูปนี้</button>
+        <button type="button" class="btn sm ghost" id="dlAll">บันทึกทุกรูป</button>
+        <button type="button" class="btn sm ghost" id="rmOne">ลบรูปนี้</button>
+      </div>
+      <p class="note" id="photoNote">รูปถูกปรับแสง สมดุลสี และความคมชัดอัตโนมัติ เป็นรูปจริงของสินค้า ไม่มีการวาดเพิ่ม</p>
+    </div>
+
+    <form class="facts" id="facts">
+      <h2>สิ่งที่คุณรู้เกี่ยวกับชิ้นนี้</h2>
+      <p class="hint">กรอกเท่าที่รู้ ข้อมูลที่คุณกรอกจะถูกใช้ก่อนการประเมินจากรูปเสมอ</p>
+      <label class="f">ชื่อหรือคำอธิบายสั้นๆ <span>เช่น กล่องไม้สักแกะลาย ได้มาจากบ้านเก่าที่เชียงใหม่</span>
+        <textarea id="what" rows="3"></textarea></label>
+      <div>
+        <label class="f" for="w">ขนาดที่วัดจริง (ซม.) <span>กว้าง ลึก สูง เว้นว่างได้</span></label>
+        <div class="dims">
+          <input id="w" inputmode="decimal" placeholder="กว้าง" aria-label="กว้าง ซม.">
+          <input id="d" inputmode="decimal" placeholder="ลึก" aria-label="ลึก ซม.">
+          <input id="h" inputmode="decimal" placeholder="สูง" aria-label="สูง ซม.">
+        </div>
+      </div>
+      <label class="f">สภาพและตำหนิ <span>รอย แตก ซ่อม ทาสีใหม่ อะไหล่หาย</span>
+        <input id="cond"></label>
+      <div class="two">
+        <label class="f">ทุนที่ซื้อมา (บาท)<input id="cost" inputmode="decimal"></label>
+        <label class="f">ลูกค้าหลัก
+          <select id="market">
+            <option value="international">ต่างประเทศ (ภาษาอังกฤษ)</option>
+            <option value="thai">ในไทย (ภาษาไทย)</option>
+          </select></label>
+      </div>
+      <button type="submit" class="btn" id="gen" disabled>เขียนประกาศขายด้วย Claude</button>
+      <button type="button" class="btn ghost hidden" id="stop">หยุด</button>
+      <p class="status" id="status" role="status" aria-live="polite">อัปโหลดรูปอย่างน้อยหนึ่งรูปเพื่อเริ่ม</p>
+    </form>
+  </div>
+</div>
+
+<main>
+  <section class="out hidden" id="out">
+    <div class="wrap">
+      <div class="out-head">
+        <h2 id="outTitle">ประกาศขายพร้อมแล้ว</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="copyAll">คัดลอกทั้งหมด</button>
+          <button type="button" class="btn ghost" id="save">เก็บเข้าคลัง</button>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card wide">
+          <div class="card-h"><h3>ชื่อสินค้า (Title)</h3><span class="count" id="titleCount"></span></div>
+          <textarea id="oTitle" rows="2"></textarea>
+          <div><button type="button" class="btn sm ghost" data-copy="oTitle">คัดลอก</button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>แท็ก 13 คำ</h3><span class="count" id="tagCount"></span></div>
+          <div class="tags" id="tagView"></div>
+          <textarea id="oTags" rows="3" aria-label="แท็ก คั่นด้วยจุลภาค"></textarea>
+          <div><button type="button" class="btn sm ghost" data-copy="oTags">คัดลอก</button></div>
+        </div>
+        <div class="card">
+          <h3>ขนาดและวัสดุ</h3>
+          <dl class="facts-list" id="specs"></dl>
+        </div>
+        <div class="card wide">
+          <div class="card-h"><h3>คำอธิบายสำหรับ Etsy</h3><button type="button" class="btn sm ghost" data-copy="oDesc">คัดลอก</button></div>
+          <textarea id="oDesc" rows="16"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>ประวัติและที่มา</h3><span class="est">ประเมินจากภาพ</span></div>
+          <dl class="facts-list" id="history"></dl>
+          <p id="story" style="margin:0"></p>
+          <div id="checkBox"><b>ควรตรวจสอบก่อนลงขาย</b><ul class="plain" id="checks"></ul></div>
+        </div>
+        <div class="card">
+          <h3>ราคาที่แนะนำ</h3>
+          <div class="price" id="price"></div>
+          <p id="priceWhy" style="margin:0"></p>
+          <p class="note" id="margin"></p>
+        </div>
+        <div class="card wide">
+          <h3>ไอเดียจัดวาง ให้ลูกค้าเห็นภาพ</h3>
+          <div class="rooms" id="rooms"></div>
+        </div>
+        <div class="card wide">
+          <div class="card-h"><h3>สรุปภาษาไทย</h3><button type="button" class="btn sm ghost" data-copy="oThai">คัดลอก</button></div>
+          <textarea id="oThai" rows="7"></textarea>
+        </div>
+        <div class="card wide" id="tipsCard">
+          <h3>รูปที่ควรถ่ายเพิ่ม</h3>
+          <ul class="plain" id="tips"></ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px">ข้อมูลยุค ที่มา และอายุเป็นการประเมินจากภาพ ควรใช้คำว่า "สไตล์" หรือ "น่าจะ" ในประกาศ จนกว่าจะยืนยันได้จากตราผู้ผลิตหรือเอกสาร</p>
+    </div>
+  </section>
+
+  <section class="lib hidden" id="lib">
+    <div class="wrap">
+      <h2>คลังประกาศของคุณ</h2>
+      <p class="note">เก็บเฉพาะข้อความประกาศ เห็นได้เฉพาะคุณ รูปไม่ถูกเก็บ</p>
+      <p class="status" id="libStatus"></p>
+      <div class="lib-list" id="libList"></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">ขนาดรูป 2000 × 1500 สัดส่วน 4 ต่อ 3 ตามที่ Etsy แนะนำ ชื่อสินค้าไม่เกิน 140 ตัวอักษร แท็ก 13 คำ คำละไม่เกิน 20 ตัวอักษร</div></footer>
+
+<script src="lib.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const OUT_W = 2000, OUT_H = 1500;
+const st = { photos: [], cur: 0, mode: 'fit', listing: null, facts: null, ctl: null };
+let sample = null, downloads = null, db = null, uid = null, libRows = [];
+
+/* ---------- photo processing ---------- */
+async function loadBitmap(file) {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { return await createImageBitmap(file); }
+}
+
+function analyse(bmp) {
+  const s = 256 / Math.max(bmp.width, bmp.height);
+  const w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+  const c = OffscreenCanvasOr(w, h), x = c.getContext('2d');
+  x.drawImage(bmp, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, hist = new Array(256).fill(0);
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    hist[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
+    r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+  }
+  return { hist, mr: r / n, mg: g / n, mb: b / n };
+}
+
+function OffscreenCanvasOr(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+function buildLuts(a, bright, warm) {
+  const { gain, offset } = Lib.autoLevels(a.hist);
+  const gray = (a.mr + a.mg + a.mb) / 3;
+  const wb = m => Math.min(1.15, Math.max(0.87, 1 + ((gray / (m || 1)) - 1) * 0.5));
+  const k = [wb(a.mr) * (1 + warm / 220), wb(a.mg), wb(a.mb) * (1 - warm / 220)];
+  return k.map(kc => {
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) {
+      let y = (v * kc) * gain + offset + bright * 2;
+      y = y / 255; y -= 0.03 * Math.sin(Math.PI * 2 * y); // gentle S-curve
+      lut[v] = y * 255;
+    }
+    return lut;
+  });
+}
+
+function render(p) {
+  const bmp = p.bmp, c = OffscreenCanvasOr(OUT_W, OUT_H), x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  if (st.mode === 'fill') {
+    const s = Math.max(OUT_W / bmp.width, OUT_H / bmp.height);
+    const w = bmp.width * s, h = bmp.height * s;
+    x.drawImage(bmp, (OUT_W - w) / 2, (OUT_H - h) / 2, w, h);
+  } else {
+    // soft backdrop made from the photo itself, then the whole item on top
+    const t = OffscreenCanvasOr(40, 30), tx = t.getContext('2d');
+    const s0 = Math.max(40 / bmp.width, 30 / bmp.height);
+    tx.drawImage(bmp, (40 - bmp.width * s0) / 2, (30 - bmp.height * s0) / 2, bmp.width * s0, bmp.height * s0);
+    x.drawImage(t, 0, 0, OUT_W, OUT_H);
+    x.fillStyle = 'rgba(255,255,255,0.45)'; x.fillRect(0, 0, OUT_W, OUT_H);
+    const r = Lib.fitRect(bmp.width, bmp.height, OUT_W, OUT_H, 0.04);
+    x.save(); x.shadowColor = 'rgba(0,0,0,0.28)'; x.shadowBlur = 50; x.shadowOffsetY = 18;
+    x.drawImage(bmp, r.x, r.y, r.w, r.h); x.restore();
+  }
+  const luts = buildLuts(p.an, +$('bright').value, +$('warm').value);
+  const img = x.getImageData(0, 0, OUT_W, OUT_H), d = img.data, src = new Uint8ClampedArray(d.length);
+  const [R, G, B] = luts, sat = 1.08;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = R[d[i]], g = G[d[i + 1]], b = B[d[i + 2]], l = 0.299 * r + 0.587 * g + 0.114 * b;
+    src[i] = l + (r - l) * sat; src[i + 1] = l + (g - l) * sat; src[i + 2] = l + (b - l) * sat; src[i + 3] = 255;
+  }
+  // light unsharp mask
+  const W = OUT_W * 4, k = 0.22;
+  for (let y = 1; y < OUT_H - 1; y++) {
+    for (let xx = 1; xx < OUT_W - 1; xx++) {
+      const i = y * W + xx * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const j = i + ch;
+        d[j] = src[j] * (1 + 4 * k) - k * (src[j - 4] + src[j + 4] + src[j - W] + src[j + W]);
+      }
+      d[i + 3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
+}
+
+async function processAll(only) {
+  const list = only != null ? [st.photos[only]] : st.photos;
+  for (const p of list) {
+    if (!p) continue;
+    const blob = await render(p);
+    if (p.url) URL.revokeObjectURL(p.url);
+    p.out = blob; p.url = URL.createObjectURL(blob);
+    await new Promise(r => setTimeout(r, 0));
+  }
+  draw();
+}
+
+async function addFiles(files) {
+  const room = 5 - st.photos.length;
+  const pick = [...files].filter(f => /^image\/(jpeg|png|webp)$/.test(f.type)).slice(0, room);
+  if (!pick.length) { setStatus(room ? 'รองรับไฟล์ JPG PNG หรือ WebP' : 'ครบ 5 รูปแล้ว ลบรูปเดิมก่อนเพิ่ม', true); return; }
+  setStatus('กำลังปรับรูป...');
+  for (const f of pick) {
+    try {
+      const bmp = await loadBitmap(f);
+      const p = { name: f.name.replace(/\.[^.]+$/, ''), bmp, an: analyse(bmp), out: null, url: '' };
+      st.photos.push(p);
+      await processAll(st.photos.length - 1);
+    } catch { setStatus('เปิดไฟล์ ' + f.name + ' ไม่ได้', true); }
+  }
+  st.cur = Math.min(st.cur, st.photos.length - 1);
+  setStatus(sample ? 'พร้อมแล้ว กรอกสิ่งที่รู้ แล้วกดเขียนประกาศ' : 'รูปพร้อมแล้ว');
+  draw();
+}
+
+function draw() {
+  const has = st.photos.length > 0;
+  $('drop').classList.toggle('hidden', has);
+  for (const id of ['viewer', 'thumbs', 'tools']) $(id).classList.toggle('hidden', !has);
+  $('gen').disabled = !has || !sample || !!st.ctl;
+  if (!has) return;
+  const p = st.photos[st.cur];
+  $('mainImg').src = p.url || '';
+  $('mainBadge').textContent = 'รูปที่ ' + (st.cur + 1) + ' จาก ' + st.photos.length + ' · 2000 × 1500';
+  const tb = $('thumbs'); tb.textContent = '';
+  st.photos.forEach((q, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-label', 'รูปที่ ' + (i + 1)); b.setAttribute('aria-current', i === st.cur);
+    const im = document.createElement('img'); im.src = q.url || ''; im.alt = ''; b.append(im);
+    b.onclick = () => { st.cur = i; draw(); };
+    tb.append(b);
+  });
+  if (st.photos.length < 5) {
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'add'; a.textContent = '+';
+    a.setAttribute('aria-label', 'เพิ่มรูป'); a.onclick = () => $('file').click(); tb.append(a);
+  }
+  $('dlOne').classList.toggle('hidden', !downloads);
+  $('dlAll').classList.toggle('hidden', !downloads || st.photos.length < 2);
+  $('photoNote').textContent = downloads
+    ? 'รูปถูกปรับแสง สมดุลสี และความคมชัดอัตโนมัติ เป็นรูปจริงของสินค้า ไม่มีการวาดเพิ่ม'
+    : 'รูปถูกปรับอัตโนมัติ เป็นรูปจริงของสินค้า ไม่มีการวาดเพิ่ม กดค้างที่รูปใหญ่เพื่อบันทึก';
+}
+
+/* ---------- UI wiring: photos ---------- */
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
+$('file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('on'); });
+document.addEventListener('dragleave', () => $('drop').classList.remove('on'));
+document.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('on'); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  st.mode = b.dataset.mode;
+  document.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', o === b));
+  processAll();
+});
+let tm; for (const id of ['bright', 'warm']) $(id).oninput = () => { clearTimeout(tm); tm = setTimeout(() => processAll(), 250); };
+$('rmOne').onclick = () => {
+  const p = st.photos.splice(st.cur, 1)[0]; if (p?.url) URL.revokeObjectURL(p.url);
+  st.cur = Math.max(0, Math.min(st.cur, st.photos.length - 1)); draw();
+  if (!st.photos.length) setStatus('อัปโหลดรูปอย่างน้อยหนึ่งรูปเพื่อเริ่ม');
+};
+const slug = () => (st.listing?.title || st.photos[0]?.name || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'item';
+async function saveBlob(p, i) {
+  try { await downloads.save({ filename: slug() + '-' + (i + 1) + '.jpg', data: p.out }); return true; }
+  catch (e) {
+    if (e?.code === 'declined') return false;
+    if (e?.code === 'rate_limited') { setStatus('รอสักครู่แล้วลองบันทึกอีกครั้ง', true); return false; }
+    setStatus('บันทึกไม่ได้ในหน้าจอนี้ กดค้างที่รูปใหญ่เพื่อบันทึกแทน', true); downloads = null; draw(); return false;
+  }
+}
+$('dlOne').onclick = () => saveBlob(st.photos[st.cur], st.cur);
+$('dlAll').onclick = async () => { for (let i = 0; i < st.photos.length; i++) if (!(await saveBlob(st.photos[i], i))) break; };
+
+/* ---------- Claude ---------- */
+function setStatus(t, err) { const s = $('status'); s.textContent = t; s.classList.toggle('err', !!err); }
+const num = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
+
+function readFacts() {
+  return { what: $('what').value.trim(), w: num('w'), d: num('d'), h: num('h'), cond: $('cond').value.trim(), cost: num('cost'), market: $('market').value };
+}
+
+function buildPrompt(f) {
+  const dims = [f.w && 'width ' + f.w + ' cm', f.d && 'depth ' + f.d + ' cm', f.h && 'height ' + f.h + ' cm'].filter(Boolean).join(', ');
+  const lang = f.market === 'thai' ? 'Thai' : 'English';
+  return `You are an expert vintage and antique decor dealer, interior stylist and Etsy SEO specialist.
+The seller runs a second hand decoration shop in Thailand. The attached photos (${st.photos.length}) show ONE item for sale, already colour corrected.
+
+Seller's facts (these are true and override anything you infer):
+- Description: ${f.what || 'not given'}
+- Measured size: ${dims || 'not measured'}
+- Condition notes: ${f.cond || 'not given'}
+- Ships from: Thailand
+- Main buyers: ${f.market === 'thai' ? 'Thai buyers' : 'international Etsy buyers'}
+
+Rules:
+- Be honest. Era, origin, age, maker and story are ESTIMATES from the photos. Word them as estimates ("likely", "in the style of", "appears to be"). Never invent a maker, provenance, certificate or exact date.
+- If size is not measured, estimate it from visual cues and say it is approximate.
+- Title: at most 140 characters, most searched words first, no ALL CAPS, no emoji.
+- Exactly 13 tags, each at most 20 characters, lowercase, phrases buyers type.
+- Listing text (title, tags, description, condition, story, styling) in ${lang}. thai_summary always in Thai.
+- Prices in USD for international buyers; also give THB.
+- Plain text only. No markdown, no asterisks.
+
+Reply with ONLY this JSON object:
+{
+ "item_type": "short name, e.g. carved teak trinket box",
+ "title": "...",
+ "tags": ["13 tags"],
+ "description": "3 short paragraphs: the hook (what it is and the feeling it brings), details buyers care about (craft, wood or material, finish, patina), and how to use it. No size, materials list or shipping here.",
+ "dimensions": {"width_cm": number, "depth_cm": number, "height_cm": number, "measured": boolean, "note": "e.g. approximate, measured at widest point"},
+ "materials": ["e.g. solid teak", "brass hinges"],
+ "condition": "honest condition summary for buyers, mention signs of age as character, list any flaws",
+ "era_estimate": "e.g. likely 1960s to 1970s",
+ "origin_estimate": "e.g. Northern Thailand, Lanna style",
+ "style": "e.g. Lanna, mid century, colonial, Chinese export",
+ "confidence": "low | medium | high",
+ "story": "2 to 3 sentences of history and cultural context for this kind of piece, worded as estimates",
+ "what_to_check": ["things the seller should verify before listing, such as maker marks, joinery, wood type, signs of reproduction"],
+ "styling": [
+   {"space": "Home", "where": "e.g. living room console", "look": "the look and colour palette", "pair_with": "objects to style it with", "why": "why it makes the space feel richer, in one sentence"},
+   {"space": "Hotel or boutique stay", "where": "...", "look": "...", "pair_with": "...", "why": "..."},
+   {"space": "Bedroom or work corner", "where": "...", "look": "...", "pair_with": "...", "why": "..."}
+ ],
+ "price": {"usd_low": number, "usd_high": number, "thb_low": number, "thb_high": number, "why": "one or two sentences: comparable items and what moves it up or down"},
+ "photo_tips": ["up to 4 extra photos that would help sell this item"],
+ "thai_summary": "สรุปภาษาไทย 5 ถึง 8 ประโยค: ชิ้นนี้คืออะไร ยุคและที่มาโดยประมาณ จุดขาย ไอเดียจัดวาง และราคาที่แนะนำ"
+}`;
+}
+
+async function generate(e) {
+  e.preventDefault();
+  if (!sample || !st.photos.length || st.ctl) return;
+  st.facts = readFacts();
+  const ctl = st.ctl = new AbortController();
+  $('gen').disabled = true; $('stop').classList.remove('hidden');
+  setStatus('Claude กำลังดูรูปและค้นคว้าชิ้นนี้... อาจใช้เวลาหนึ่งนาที');
+  try {
+    const lim = await sample.limits().catch(() => null);
+    const max = lim?.images?.maxCount || 0;
+    const imgs = max ? st.photos.slice(0, max).map(p => p.out).filter(Boolean) : [];
+    const opts = { signal: ctl.signal, onText: ({ text }) => setStatus('Claude กำลังเขียนประกาศ... ' + text.length + ' ตัวอักษร') };
+    if (imgs.length) opts.images = imgs;
+    const raw = await sample.json(buildPrompt(st.facts) + (imgs.length ? '' : '\n\nNote: photos could not be attached; rely on the seller facts.'), opts);
+    st.listing = applyFacts(Lib.cleanListing(raw), st.facts);
+    showListing();
+    setStatus('เสร็จแล้ว ตรวจและแก้ไขได้ก่อนคัดลอก');
+  } catch (err) {
+    const m = {
+      cancelled: 'หยุดแล้ว',
+      not_granted: 'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude รูปยังปรับและบันทึกได้ตามปกติ',
+      sampling_disabled: 'บัญชีนี้ใช้ Claude ในหน้านี้ไม่ได้',
+      rate_limited: 'ใช้งานถี่เกินไป รอสักครู่แล้วลองใหม่',
+      image_rejected: 'รูปบางรูปส่งให้ Claude ไม่ได้ ลองลบแล้วใช้รูปอื่น',
+      invalid_json: 'คำตอบไม่ครบ กดเขียนประกาศอีกครั้ง',
+      refused: 'Claude ไม่สามารถเขียนประกาศจากข้อมูลนี้ได้ ลองปรับคำอธิบาย',
+      session_expired: 'กรุณาเข้าสู่ระบบอีกครั้ง',
+    }[err?.code] || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง';
+    setStatus(m, err?.code !== 'cancelled');
+    if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(err?.code)) sample = null;
+  } finally {
+    st.ctl = null; $('stop').classList.add('hidden'); draw();
+  }
+}
+
+function applyFacts(L, f) {
+  const d = Object.assign({}, L.dimensions || {});
+  if (f.w) d.width_cm = f.w; if (f.d) d.depth_cm = f.d; if (f.h) d.height_cm = f.h;
+  if (f.w || f.d || f.h) { d.measured = true; d.note = (f.w && f.d && f.h) ? 'measured' : 'partly measured, rest approximate'; }
+  L.dimensions = d;
+  return L;
+}
+
+/* ---------- output ---------- */
+const n = v => (typeof v === 'number' && isFinite(v) ? v : parseFloat(v));
+function dimLine(d) {
+  const parts = [['W', d.width_cm], ['D', d.depth_cm], ['H', d.height_cm]].filter(([, v]) => isFinite(n(v)) && n(v) > 0);
+  if (!parts.length) return '';
+  const cm = parts.map(([k, v]) => k + ' ' + Math.round(n(v) * 10) / 10).join(' × ');
+  const inch = parts.map(([k, v]) => k + ' ' + Lib.cmToIn(n(v))).join(' × ');
+  return cm + ' cm  (' + inch + ' in)';
+}
+function buildDescription(L) {
+  const thai = st.facts?.market === 'thai';
+  const H = thai
+    ? { size: 'ขนาด', mat: 'วัสดุ', cond: 'สภาพ', about: 'เกี่ยวกับชิ้นนี้ (ประเมินจากลักษณะ)', style: 'ไอเดียการจัดวาง', ship: 'จัดส่งจากประเทศไทย ห่ออย่างดี', approx: 'โดยประมาณ' }
+    : { size: 'Dimensions', mat: 'Materials', cond: 'Condition', about: 'About this piece (our best estimate)', style: 'Styling ideas', ship: 'Ships from Thailand, carefully wrapped and tracked.', approx: 'approximate' };
+  const d = L.dimensions || {}, dl = dimLine(d);
+  const out = [String(L.description || '').trim()];
+  if (dl) out.push(H.size + '\n' + dl + (d.measured ? '' : '  ' + H.approx));
+  if (L.materials.length) out.push(H.mat + '\n' + L.materials.map(m => '- ' + m).join('\n'));
+  if (L.condition) out.push(H.cond + '\n' + L.condition);
+  const about = [L.era_estimate, L.origin_estimate, L.style].filter(Boolean).join(' · ');
+  if (about || L.story) out.push(H.about + '\n' + [about, L.story].filter(Boolean).join('\n'));
+  if (L.styling.length) out.push(H.style + '\n' + L.styling.map(s => '- ' + [s.where || s.space, s.look].filter(Boolean).join(': ')).join('\n'));
+  out.push(H.ship);
+  return out.filter(Boolean).join('\n\n');
+}
+function addDl(el, rows) {
+  el.textContent = '';
+  for (const [k, v] of rows) { if (!v) continue; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; el.append(dt, dd); }
+}
+function list(el, items) { el.textContent = ''; for (const t of items || []) { const li = document.createElement('li'); li.textContent = String(t); el.append(li); } }
+function money(a, b, cur) { a = n(a); b = n(b); if (!isFinite(a)) return ''; const f = v => cur === 'USD' ? '$' + Math.round(v) : Math.round(v).toLocaleString('th-TH') + ' บาท'; return isFinite(b) && b !== a ? f(a) + ' – ' + f(b) : f(a); }
+
+function showListing() {
+  const L = st.listing;
+  $('out').classList.remove('hidden');
+  $('outTitle').textContent = L.item_type ? 'ประกาศขาย: ' + L.item_type : 'ประกาศขายพร้อมแล้ว';
+  $('oTitle').value = L.title; $('oTags').value = L.tags.join(', ');
+  $('oDesc').value = L.description_full || buildDescription(L);
+  $('oThai').value = String(L.thai_summary || '');
+  updateCounts();
+  const d = L.dimensions || {};
+  addDl($('specs'), [['ขนาด', dimLine(d) + (dimLine(d) ? (d.measured ? (/partly/.test(d.note || '') ? ' · วัดบางส่วน' : ' · วัดจริง') : ' · ประมาณจากรูป') : '')], ['วัสดุ', L.materials.join(', ')], ['สภาพ', L.condition]]);
+  addDl($('history'), [['ยุค', L.era_estimate], ['ที่มา', L.origin_estimate], ['สไตล์', L.style], ['ความมั่นใจ', { low: 'ต่ำ', medium: 'ปานกลาง', high: 'สูง' }[L.confidence] || L.confidence]]);
+  $('story').textContent = L.story || '';
+  list($('checks'), L.what_to_check); $('checkBox').classList.toggle('hidden', !(L.what_to_check || []).length);
+  const p = L.price || {};
+  const isThai = st.facts?.market === 'thai';
+  $('price').textContent = isThai ? money(p.thb_low, p.thb_high, 'THB') : money(p.usd_low, p.usd_high, 'USD');
+  $('priceWhy').textContent = (isThai ? money(p.usd_low, p.usd_high, 'USD') : money(p.thb_low, p.thb_high, 'THB')) + (p.why ? ' · ' + p.why : '');
+  const cost = st.facts?.cost, lo = n(p.thb_low);
+  $('margin').textContent = cost && isFinite(lo) ? 'ทุน ' + cost.toLocaleString('th-TH') + ' บาท ขายที่ราคาต่ำสุดได้กำไรประมาณ ' + Math.round(lo - cost).toLocaleString('th-TH') + ' บาท ก่อนหักค่าธรรมเนียมและค่าส่ง' : '';
+  const rooms = $('rooms'); rooms.textContent = '';
+  for (const s of L.styling) {
+    const box = document.createElement('div'); box.className = 'room';
+    const h = document.createElement('h4'); h.textContent = [s.space, s.where].filter(Boolean).join(' · '); box.append(h);
+    for (const [k, v] of [['บรรยากาศ', s.look], ['จัดคู่กับ', s.pair_with], ['ทำไมดูหรูขึ้น', s.why]]) {
+      if (!v) continue; const pp = document.createElement('p'); const b = document.createElement('b'); b.textContent = k + ' '; pp.append(b, document.createTextNode(String(v))); box.append(pp);
+    }
+    rooms.append(box);
+  }
+  list($('tips'), L.photo_tips); $('tipsCard').classList.toggle('hidden', !(L.photo_tips || []).length);
+  $('save').classList.toggle('hidden', !(db && uid));
+  $('out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+function tagList() { return $('oTags').value.split(',').map(t => t.trim()).filter(Boolean); }
+function updateCounts() {
+  const tl = $('oTitle').value.length, tc = $('titleCount');
+  tc.textContent = tl + ' / 140'; tc.classList.toggle('over', tl > 140);
+  const tags = tagList(), g = $('tagCount');
+  const long = tags.filter(t => t.length > 20).length;
+  g.textContent = tags.length + ' / 13' + (long ? ' · ยาวเกิน ' + long + ' คำ' : '');
+  g.classList.toggle('over', tags.length > 13 || long > 0);
+  const tv = $('tagView'); tv.textContent = '';
+  for (const t of tags) { const s = document.createElement('span'); s.textContent = t; tv.append(s); }
+}
+$('oTitle').oninput = updateCounts; $('oTags').oninput = updateCounts;
+
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = 'คัดลอกแล้ว'; setTimeout(() => btn.textContent = o, 1400); }
+  catch { setStatus('คัดลอกอัตโนมัติไม่ได้ ให้เลือกข้อความแล้วคัดลอกเอง', true); }
+}
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy($(b.dataset.copy).value, b));
+$('copyAll').onclick = e => copy('TITLE\n' + $('oTitle').value + '\n\nTAGS\n' + tagList().join(', ') + '\n\nDESCRIPTION\n' + $('oDesc').value, e.currentTarget);
+$('facts').addEventListener('submit', generate);
+$('stop').onclick = () => st.ctl?.abort();
+
+/* ---------- library ---------- */
+function currentRecord() {
+  const L = Object.assign({}, st.listing, { title: $('oTitle').value, tags: tagList(), description_full: $('oDesc').value, thai_summary: $('oThai').value });
+  return { created: st.listing?.created || Date.now(), updated: Date.now(), facts: st.facts || {}, listing: L };
+}
+$('save').onclick = async e => {
+  if (!db || !uid || !st.listing) return;
+  const btn = e.currentTarget; btn.disabled = true;
+  try {
+    st.listing.id = st.listing.id || ('l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    const rec = currentRecord(); st.listing.created = rec.created;
+    await db.doc('data/users/' + uid + '/' + st.listing.id).set(rec);
+    btn.textContent = 'เก็บแล้ว'; setTimeout(() => btn.textContent = 'เก็บเข้าคลัง', 1500);
+  } catch { setStatus('เก็บเข้าคลังไม่ได้ ลองอีกครั้ง', true); }
+  finally { btn.disabled = false; }
+};
+function renderLib() {
+  const box = $('libList'); box.textContent = '';
+  $('libStatus').textContent = libRows.length ? '' : 'ยังไม่มีประกาศในคลัง เขียนประกาศแล้วกดเก็บเข้าคลัง';
+  for (const r of libRows) {
+    const row = document.createElement('div'); row.className = 'lib-row';
+    const t = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = r.listing?.title || r.listing?.item_type || 'ไม่มีชื่อ';
+    const s = document.createElement('small');
+    const p = r.listing?.price || {};
+    s.textContent = new Date(r.updated || r.created || Date.now()).toLocaleDateString('th-TH') + (isFinite(n(p.usd_low)) ? ' · ' + money(p.usd_low, p.usd_high, 'USD') : '');
+    t.append(b, s);
+    const open = document.createElement('button'); open.className = 'btn sm'; open.type = 'button'; open.textContent = 'เปิด';
+    open.onclick = () => { st.facts = r.facts || {}; st.listing = Lib.cleanListing(r.listing); st.listing.id = r.id; st.listing.created = r.created; st.listing.description_full = r.listing?.description_full; showListing(); };
+    const del = document.createElement('button'); del.className = 'btn sm ghost'; del.type = 'button'; del.textContent = 'ลบ';
+    del.onclick = async () => {
+      if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'แตะอีกครั้งเพื่อลบ'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'ลบ'; }, 3000); return; }
+      try { await db.doc('data/users/' + uid + '/' + r.id).delete(); } catch { setStatus('ลบไม่ได้ ลองอีกครั้ง', true); }
+    };
+    row.append(t, open, del); box.append(row);
+  }
+}
+addEventListener('claude:export', e => e.detail.setRows('#libList', libRows.map(r => ({ Title: r.listing?.title || '', Item: r.listing?.item_type || '', Tags: (r.listing?.tags || []).join(', '), Description: r.listing?.description_full || r.listing?.description || '' }))));
+
+/* ---------- capabilities ---------- */
+draw();
+if (window.claude?.use) {
+  claude.use('sample').then(s => { sample = s; if (!s) setStatus('หน้านี้ใช้ Claude ไม่ได้ในมุมมองนี้ ยังปรับและบันทึกรูปได้ตามปกติ'); draw(); });
+  claude.use('downloads').then(d => { downloads = d; draw(); });
+  Promise.all([claude.use('db'), claude.use('user')]).then(async ([d, u]) => {
+    if (!d || !u) return;
+    try { uid = await u.id(); } catch { return; }
+    if (!uid) return;
+    db = d; $('lib').classList.remove('hidden');
+    $('libStatus').textContent = 'กำลังโหลดคลัง...';
+    const timer = setTimeout(() => { $('libStatus').textContent = 'โหลดคลังช้ากว่าปกติ ลองเปิดหน้านี้ใหม่ภายหลัง'; }, 10000);
+    db.collection('data/users/' + uid).onSnapshot(snap => {
+      clearTimeout(timer);
+      libRows = snap.docs.map(x => Object.assign({ id: x.id }, x.data())).sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
+      renderLib();
+      if (st.listing) $('save').classList.remove('hidden');
+    }, () => { clearTimeout(timer); $('libStatus').textContent = 'โหลดคลังไม่ได้'; });
+  });
+} else {
+  setStatus('เปิดหน้านี้ใน Claude เพื่อให้ Claude เขียนประกาศ ตอนนี้ปรับรูปได้');
+}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#what,#w,#d,#h,#cond,#cost,#market').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
