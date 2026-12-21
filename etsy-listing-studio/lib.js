@@ -51,10 +51,18 @@
     };
   }
 
+  // Phones send HEIC, "image/jpg" or no type at all: judge by type or by file name.
+  function looksLikeImage(f) {
+    const t = String(f && f.type || '').toLowerCase(), n = String(f && f.name || '').toLowerCase();
+    if (t.startsWith('image/')) return true;
+    if (t && !t.startsWith('application/octet-stream')) return false;
+    return /\.(jpe?g|png|webp|gif|heic|heif|avif|bmp|tiff?)$/.test(n) || !t;
+  }
+
   const cmToIn = cm => r1(cm / 2.54);
   const inToCm = inch => r1(inch * 2.54);
 
-  const Lib = { fitRect, autoLevels, cleanListing, cutWords, cmToIn, inToCm };
+  const Lib = { fitRect, autoLevels, cleanListing, cutWords, looksLikeImage, cmToIn, inToCm };
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.Lib = Lib;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

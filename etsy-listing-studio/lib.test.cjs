@@ -61,3 +61,13 @@ test('cmToIn and inToCm round to one decimal', () => {
   assert.strictEqual(L.cmToIn(30), 11.8);
   assert.strictEqual(L.inToCm(10), 25.4);
 });
+
+test('looksLikeImage accepts phone photos with odd or missing types', () => {
+  assert.ok(L.looksLikeImage({ type: 'image/jpeg', name: 'a.jpg' }));
+  assert.ok(L.looksLikeImage({ type: 'image/heic', name: 'IMG_0001.HEIC' }));
+  assert.ok(L.looksLikeImage({ type: '', name: 'IMG_0001.HEIC' }));
+  assert.ok(L.looksLikeImage({ type: '', name: 'photo.jpeg' }));
+  assert.ok(L.looksLikeImage({ type: 'image/jpg', name: 'x' }));
+  assert.ok(!L.looksLikeImage({ type: 'application/pdf', name: 'a.pdf' }));
+  assert.ok(!L.looksLikeImage({ type: 'video/mp4', name: 'a.mp4' }));
+});

@@ -61,6 +61,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-vis
 .btn.sm{font-size:14px;padding:6px 14px;min-height:40px}
 .note{font-size:14px;color:var(--soft);margin:0}
 .studio .note{color:#cdbba8}
+#photoMsg{color:#fff;background:#2a1d14;border-radius:8px;padding:8px 12px}
+#photoMsg.err{color:#ffb59a}
 .status{font-size:15px;min-height:1.6em;margin:0}
 .status.err{color:var(--warn)}
 section.out{padding:36px 0}
@@ -116,7 +118,7 @@ footer{padding:0 0 40px;color:var(--soft);font-size:14px}
       <div id="drop" class="drop" tabindex="0" role="button" aria-label="เลือกรูปสินค้า">
         <div><strong>วางรูปสินค้าที่นี่ หรือแตะเพื่อเลือก</strong>ได้สูงสุด 5 รูป ถ่ายในที่แสงธรรมชาติ ให้เห็นทั้งชิ้น ด้านข้าง ด้านหลัง และตำหนิ</div>
       </div>
-      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+      <input id="file" type="file" accept="image/*" multiple class="hidden">
       <div id="viewer" class="hidden">
         <div class="main"><img id="mainImg" alt="รูปสินค้าที่ปรับแล้ว"><span class="badge" id="mainBadge">2000 × 1500 พร้อมลง Etsy</span></div>
       </div>
@@ -132,6 +134,7 @@ footer{padding:0 0 40px;color:var(--soft);font-size:14px}
         <button type="button" class="btn sm ghost" id="dlAll">บันทึกทุกรูป</button>
         <button type="button" class="btn sm ghost" id="rmOne">ลบรูปนี้</button>
       </div>
+      <p class="status hidden" id="photoMsg" role="status" aria-live="polite"></p>
       <p class="note" id="photoNote">รูปถูกปรับแสง สมดุลสี และความคมชัดอัตโนมัติ เป็นรูปจริงของสินค้า ไม่มีการวาดเพิ่ม</p>
     </div>
 
@@ -241,12 +244,23 @@ footer{padding:0 0 40px;color:var(--soft);font-size:14px}
 const $ = id => document.getElementById(id);
 const OUT_W = 2000, OUT_H = 1500;
 const st = { photos: [], cur: 0, mode: 'fit', listing: null, facts: null, ctl: null };
+let claudeWhy = 'กำลังเชื่อมต่อ Claude...';
 let sample = null, downloads = null, db = null, uid = null, libRows = [];
 
 /* ---------- photo processing ---------- */
 async function loadBitmap(file) {
-  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch { return await createImageBitmap(file); }
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch {}
+  try { return await createImageBitmap(file); } catch {}
+  // fallback: let the browser's image decoder open it (handles HEIC on iPhone)
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.decoding = 'async'; im.src = url;
+    await im.decode();
+    const s = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = OffscreenCanvasOr(Math.round(im.naturalWidth * s), Math.round(im.naturalHeight * s));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
 }
 
 function analyse(bmp) {
@@ -335,22 +349,30 @@ async function processAll(only) {
 }
 
 async function addFiles(files) {
-  const room = 5 - st.photos.length;
-  const pick = [...files].filter(f => /^image\/(jpeg|png|webp)$/.test(f.type)).slice(0, room);
-  if (!pick.length) { setStatus(room ? 'รองรับไฟล์ JPG PNG หรือ WebP' : 'ครบ 5 รูปแล้ว ลบรูปเดิมก่อนเพิ่ม', true); return; }
-  setStatus('กำลังปรับรูป...');
+  const all = [...files], room = 5 - st.photos.length;
+  const pick = all.filter(Lib.looksLikeImage).slice(0, room);
+  if (!pick.length) {
+    photoMsg(room ? 'ไฟล์นี้ไม่ใช่รูปภาพ ลองเลือกรูปจากคลังภาพอีกครั้ง' : 'ครบ 5 รูปแล้ว ลบรูปเดิมก่อนเพิ่ม', true);
+    return;
+  }
+  photoMsg('กำลังปรับรูป ' + pick.length + ' รูป...');
+  const bad = [];
   for (const f of pick) {
     try {
       const bmp = await loadBitmap(f);
-      const p = { name: f.name.replace(/\.[^.]+$/, ''), bmp, an: analyse(bmp), out: null, url: '' };
+      const p = { name: String(f.name || 'photo').replace(/\.[^.]+$/, ''), bmp, an: analyse(bmp), out: null, url: '' };
       st.photos.push(p);
       await processAll(st.photos.length - 1);
-    } catch { setStatus('เปิดไฟล์ ' + f.name + ' ไม่ได้', true); }
+    } catch { bad.push(f.name || 'รูป'); }
   }
-  st.cur = Math.min(st.cur, st.photos.length - 1);
-  setStatus(sample ? 'พร้อมแล้ว กรอกสิ่งที่รู้ แล้วกดเขียนประกาศ' : 'รูปพร้อมแล้ว');
+  st.cur = Math.max(0, Math.min(st.cur, st.photos.length - 1));
+  if (bad.length) photoMsg('เปิดรูปนี้ไม่ได้: ' + bad.join(', ') + ' ลองถ่ายหน้าจอรูปนั้น หรือตั้งกล้องให้บันทึกเป็น JPG แล้วอัปโหลดใหม่', true);
+  else photoMsg('');
+  if (st.photos.length) setStatus(sample ? 'รูปพร้อมแล้ว กรอกสิ่งที่รู้ แล้วกดเขียนประกาศ' : claudeWhy);
   draw();
 }
+
+function photoMsg(t, err) { const m = $('photoMsg'); m.textContent = t; m.classList.toggle('err', !!err); m.classList.toggle('hidden', !t); }
 
 function draw() {
   const has = st.photos.length > 0;
@@ -638,7 +660,12 @@ addEventListener('claude:export', e => e.detail.setRows('#libList', libRows.map(
 /* ---------- capabilities ---------- */
 draw();
 if (window.claude?.use) {
-  claude.use('sample').then(s => { sample = s; if (!s) setStatus('หน้านี้ใช้ Claude ไม่ได้ในมุมมองนี้ ยังปรับและบันทึกรูปได้ตามปกติ'); draw(); });
+  claude.use('sample').then(s => {
+    sample = s;
+    claudeWhy = 'หน้านี้ใช้ Claude ไม่ได้ในมุมมองนี้ ลองเปิดลิงก์ในแอป Claude หรือเว็บ claude.ai โดยตรง รูปยังปรับและบันทึกได้ตามปกติ';
+    if (!s) setStatus(claudeWhy); else if (st.photos.length) setStatus('รูปพร้อมแล้ว กรอกสิ่งที่รู้ แล้วกดเขียนประกาศ');
+    draw();
+  });
   claude.use('downloads').then(d => { downloads = d; draw(); });
   Promise.all([claude.use('db'), claude.use('user')]).then(async ([d, u]) => {
     if (!d || !u) return;
